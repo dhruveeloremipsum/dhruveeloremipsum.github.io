@@ -1,0 +1,233 @@
+:root {
+  --night: #16233f;
+  --dusk: #2b4070;
+  --halo: #8fa9d6;
+  --moonlight: #f3f6fc;
+  --moonrise: #ffe08a;
+
+  --text-hero: min(clamp(2rem, 1.1rem + 2.6vw, 4rem), 8vh);
+  --text-strip: 0.8125rem;
+  --text-work: clamp(1.375rem, 6.3vw, 7.5rem);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--moonlight);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  height: 100vh;
+  height: 100svh;
+  min-height: 20rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 38%, var(--dusk), var(--night) 75%);
+}
+
+.water {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-slot { container-type: size; display: grid; place-items: center; }
+
+/* Still moon for browsers without WebGL2 */
+.no-water .hero .water { display: none; }
+.no-water .moon-slot::before {
+  content: "";
+  width: min(72cqh, 74cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 55% 55%, #fff, #dfe5ef 70%, #fff);
+  box-shadow: 0 0 6rem 1.5rem var(--halo);
+}
+
+.headline {
+  max-width: 19em;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  font-size: var(--text-hero);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+.keep { white-space: nowrap; }
+
+.strip {
+  margin-top: clamp(1.75rem, 5.5vh, 3.75rem);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  overflow: hidden;
+  font-size: var(--text-strip);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+.strip-track { display: flex; width: max-content; animation: drift 110s linear infinite; }
+.strip-group { display: flex; flex: none; }
+.strip-item { display: flex; align-items: center; white-space: nowrap; }
+.strip-item svg { width: 0.75rem; height: 0.75rem; margin: 0 1.375rem; }
+.strip:hover .strip-track { animation-play-state: paused; }
+
+@keyframes drift { to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .headline { animation: surface 1.4s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+}
+@keyframes surface { from { opacity: 0; filter: blur(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .strip-track { animation: none; }
+}
+
+/* ---------- Work ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.work { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.work-stage, .work-list { grid-area: 1 / 1; }
+
+/* The canvas stays put while the list scrolls over it. work.js draws the titles where the real links are. */
+.work-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  align-self: start;
+  overflow: hidden;
+  visibility: hidden;
+}
+.work-canvas { display: block; width: 100%; height: 100%; }
+
+.work-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.1875rem 0.4375rem;
+  background: var(--night);
+  color: var(--moonrise);
+  font-size: var(--text-strip);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.work-tag.is-on { opacity: 1; }
+
+.work-list {
+  position: relative;
+  margin: 0;
+  padding: 24vh 0 30vh;
+  list-style: none;
+  text-align: center;
+}
+.work-list a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+.work-title {
+  font-size: var(--text-work);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.work-note { display: block; margin: 0.25rem 0 1.25rem; color: var(--moonrise); font-size: var(--text-strip); }
+.work-list a:hover .work-title,
+.work-list a:focus-visible .work-title { color: var(--moonrise); }
+
+/* Water is running: the links stay in place for clicks, keyboards and screen readers */
+.work-live .work-stage { visibility: visible; }
+.work-live .work-list a { display: flex; align-items: center; justify-content: center; height: calc(var(--text-work) * 1.04); }
+.work-live .work-title { opacity: 0; }
+.work-live .work-note { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+@media (hover: none) {
+  .work-list { padding: 34vh 0 62vh; }
+  .work-live .work-list a { height: max(calc(var(--text-work) * 1.35), 2.75rem); }
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  height: 100vh;
+  height: 100svh;
+  min-height: 22rem;
+  overflow: hidden;
+  touch-action: pan-y;
+  /* A fountain pen whose nib sits exactly on the pointer */
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M2 30 7 15 18 8l6 6-7 11z' fill='%23f3f6fc' stroke='%2316233f' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M2 30l9-9' stroke='%2316233f' stroke-width='1.5'/%3E%3Ccircle cx='12.5' cy='19.500' r='1.8' fill='%2316233f'/%3E%3Cpath d='M19 7l4-4 6 6-4 4z' fill='%23ffe08a' stroke='%2316233f' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E") 2 30, crosshair;
+}
+.contact-pool { position: relative; }
+.contact .headline,
+.contact-hint { user-select: none; -webkit-user-select: none; }
+
+.contact-hint {
+  position: absolute;
+  inset: auto 0 clamp(0.75rem, 4vh, 2.5rem);
+  margin: 0;
+  font-size: var(--text-strip);
+  font-weight: 500;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.ink-live .contact-hint { opacity: 0.8; }
+.ink-live .has-written .contact-hint { opacity: 0; }
+.for-touch { display: none; }
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(1rem, 3vh, 2rem) var(--gutter) max(clamp(2rem, 9vh, 6rem), env(safe-area-inset-bottom));
+  font-size: min(clamp(1.25rem, 0.95rem + 1.15vw, 2.125rem), 5.5vh);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.contact-links a {
+  padding: 0.35em 0;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.25s;
+}
+.contact-links a:hover,
+.contact-links a:focus-visible { color: var(--moonrise); }
+.contact-links a:focus-visible { outline: 2px solid var(--moonrise); outline-offset: 0.25rem; border-radius: 0.125rem; }
+.is-writing .contact-links a { pointer-events: none; }
+html:not(.ink-live) .contact-links a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+
+@media (hover: none) {
+  .for-mouse { display: none; }
+  .for-touch { display: inline; }
+}
